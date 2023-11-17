@@ -1,0 +1,3 @@
+* Plain `pip`
+* Conda
+* Poetry
