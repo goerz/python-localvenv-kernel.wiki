@@ -1,0 +1,1 @@
+[`python-localvenv-kernel`](https://github.com/goerz/python-localvenv-kernel#readme)
