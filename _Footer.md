@@ -1,1 +1,1 @@
-[`python-localvenv-kernel`](https://github.com/goerz/python-localvenv-kernel#readme)
+Part of the [`python-localvenv-kernel`](https://github.com/goerz/python-localvenv-kernel#readme) wiki
