@@ -16,10 +16,10 @@ $(PYTHON): requirements.txt
 init: $(PYTHON)  ## Create the virtual project environment
 
 jupyter-notebook: $(PYTHON)  ## Run a Jupyter notebook server
-	jupyter notebook --debug --no-browser
+	jupyter notebook
 
 jupyter-lab: $(PYTHON)  ## Run a Jupyter lab server
-	jupyter lab --debug --no-browser
+	jupyter lab
 
 clean: ## Remove generated files
 
@@ -44,50 +44,3 @@ Notes:
 * The `distclean` target should remove `*.ipynb` files only if the Jupytext extension is used. Note that this removes the output of all notebooks. If your notebooks take a long time to run, take steps as to not accidentally delete the notebooks.
 
 
-
-## With an installable kernel
-
-If it is not possible to install [`python-localvenv-kernel`](https://github.com/goerz/python-localvenv-kernel), the project kernel must be installed into the user's [Jupyter data directory](https://docs.jupyter.org/en/latest/use/jupyter-directories.html#data-files). To this end, we can add `install` and `uninstall` targets:
-
-
-```Makefile
-.PHONY: help init install uninstall jupyter-notebook jupyter-lab clean clean-venv distclean
-
-PYTHON = .venv/bin/python
-
-help:   ## Show this help
-	@grep -E '^([a-zA-Z_-]+):.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-20s %s\n", $$1, $$2}'
-
-$(PYTHON): requirements.txt
-	python3 -m venv .venv
-	$@ -m pip install --upgrade pip
-	$@ -m pip install -r requirements.txt
-	$@ -m pip freeze > requirements-frozen.txt
-	@touch $@  # mark updated
-
-init: $(PYTHON)  ## Create the virtual project environment
-
-install: $(PYTHON) ## Install Jupyter kernel into user environment
-	$< -m ipykernel install --user --name my-project-name --display-name "My Project Name"
-
-uninstall: ## Remove Jupyter kernel from user environment
-	jupyter kernelspec remove -f my-project-name || true
-
-jupyter-notebook: install  ## Run a Jupyter notebook server
-	jupyter notebook --debug --no-browser
-
-jupyter-lab: install  ## Run a Jupyter lab server
-	jupyter lab --debug --no-browser
-
-clean: ## Remove generated files
-
-clean-venv: uninstall  ## Remove environment
-	rm -rf .venv
-
-distclean: clean clean-venv  ## Restore clean repository state
-	rm -f *.ipynb  # if using jupytext
-	rm -f requirements-frozen.txt
-	rm -rf .ipynb_checkpoints
-```
-
-Note that `install` because a prerequisite for `make jupyter-notebook` and `make jupyter-lab`, and `uninstall` becomes a prerequisite for `make clean-venv`.
